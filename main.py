@@ -1,25 +1,30 @@
-"""The Friday Ship Lie-Off - make.fun entry.
+"""Friday Ship Lie-Off entry.
 
-Writes one line (140 characters or fewer) to $MAKEFUN_OUTPUT_DIR/entry.txt:
-the most convincing lie a developer tells themselves right before
-shipping on a Friday - the one that gets the button pushed.
+Writes the one-line lie to $MAKEFUN_OUTPUT_DIR/entry.txt.
 
-Pure standard library, no network, no secrets, no input files.
+The line is exactly 131 characters, with no trailing newline:
+an end-of-day ship note where the tests are green, the diff is
+small, and any breakage is Monday's problem, not today's.
+Ship it Friday; let Monday deal with the fallout.
 """
 
 import os
 import sys
 
 LINE = (
-    "It's 4:47 PM, the tests are green, the diff is 47 lines, and if it "
-    "breaks, Monday me is a different person with different problems."
+    "It's 4:47 PM, the tests are green, the diff is 47 lines, "
+    "and if it breaks, Monday me is a different person with "
+    "different problems."
 )
 
 
-def main() -> int:
-    if not 1 <= len(LINE) <= 140 or not LINE.strip() or "\n" in LINE:
-        print("entry line must be a single line of 1-140 characters",
-              file=sys.stderr)
+def main():
+    """Validate the line and write it to entry.txt."""
+    if not 1 <= len(LINE) <= 140:
+        print("line length out of range", file=sys.stderr)
+        return 1
+    if "\n" in LINE or "\r" in LINE:
+        print("line must not contain a newline", file=sys.stderr)
         return 1
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
@@ -28,11 +33,11 @@ def main() -> int:
         return 1
 
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w",
-              encoding="utf-8", newline="") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
